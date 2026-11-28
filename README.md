@@ -1,4 +1,4 @@
-# Claude Enter Newline
+# AI Chat Enter for Newline
 
 Enter adds a new line, and only Ctrl+Enter (⌘+Enter on Mac) sends, in AI chats: in the Claude desktop app on Windows
 and macOS, and in ChatGPT, Claude, Gemini and other AI chats in Chrome.
