@@ -1,4 +1,7 @@
-# Rules for AI agents
+# AI Chat Enter for Newline, by Solarity AI
+Built and maintained by Solarity AI LLC (https://solarityai.com). © 2026 Solarity AI LLC. Free to use under the Solarity AI Use License (see `LICENSE`).
+
+## Rules for AI agents
 
 Verify: `node test/check.mjs` (the same command CI runs on every pull request).
 
@@ -8,8 +11,9 @@ new line and Ctrl+Enter (Cmd+Enter on macOS) send in Claude and other AI chat ap
 ## Commands
 
 - `node test/check.mjs`: static checks, no dependencies. Parses every script, checks every file `manifest.json` points to
-  exists, checks the host lists agree, checks the desktop helpers are complete, and on Windows compiles
-  `windows/ClaudeEnterNewline.cs` with the installer's compiler options. Node 24 (CI). Off Windows the C# compile step is skipped and `macos/ClaudeEnterNewline.m` is never compiled, so those 2
+  exists, checks the host lists agree, checks the desktop helpers are complete, checks the Solarity AI attribution (README logo and footer, `AGENTS.md`
+  line 1, `CITATION.cff`, SPDX headers on every source file, manifest author, popup and tray links), and on Windows
+  compiles `windows/ClaudeEnterNewline.cs` with the installer's compiler options and runs its `--version` and `--help`. Node 24 (CI). Off Windows the C# compile step is skipped and `macos/ClaudeEnterNewline.m` is never compiled, so those 2
   files need extra care.
 - Key behaviour needs real key presses (synthetic events are ignored by design): serve the repo root with
   `python -m http.server 8765` and open `test/harness.html` and `test/popup-harness.html?url=https://claude.ai/`.

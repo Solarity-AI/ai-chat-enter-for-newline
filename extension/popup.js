@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 const { SITES, DEFAULTS, siteForHost } = self.EKC;
 const $ = (id) => document.getElementById(id);
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -40,7 +42,8 @@ function render() {
     status.classList.add("off");
   } else {
     const key = $("sendKey").selectedOptions[0].textContent;
-    status.textContent = `Active on ${site.name}: Enter = new line, ${key} = send.`;
+    // Non-breaking spaces keep "Ctrl + Enter = send" on one line instead of splitting after "Ctrl +".
+    status.textContent = `Active on ${site.name}: Enter = new line, ${`${key} = send`.replace(/ /g, " ")}.`;
     status.classList.add("on");
   }
 }

@@ -1,4 +1,6 @@
-// Claude Enter Newline (Windows)
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
+// Claude Enter Newline (Windows), by Solarity AI
 // While the Claude desktop app is the active window:
 //   Enter       -> new line (sent to the app as Shift+Enter)
 //   Ctrl+Enter  -> send     (sent to the app as a plain Enter)
@@ -15,6 +17,7 @@
 //   3. status.txt next to the exe records the last re-hook; --check reports it.
 //
 // Build: powershell -ExecutionPolicy Bypass -File install.ps1
+// Also:  --check, --help, --version (each prints and exits; none installs the hook)
 
 using System;
 using System.Drawing;
@@ -25,11 +28,23 @@ using System.Threading;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
+// Shown in Explorer > Properties > Details. Non-ASCII as \u escapes: csc reads a file without a BOM in the ANSI code page.
 [assembly: System.Reflection.AssemblyTitle("Claude Enter Newline")]
+[assembly: System.Reflection.AssemblyDescription("Claude desktop app: Enter = new line, Ctrl+Enter = send. By Solarity AI · solarityai.com")]
+[assembly: System.Reflection.AssemblyCompany("Solarity AI LLC")]
+[assembly: System.Reflection.AssemblyProduct("Claude Enter Newline by Solarity AI™")]
+[assembly: System.Reflection.AssemblyCopyright("© 2026 Solarity AI LLC")]
+[assembly: System.Reflection.AssemblyTrademark("Solarity AI™ is a trademark of Solarity AI LLC")]
 [assembly: System.Reflection.AssemblyVersion("2.0.0.0")]
+[assembly: System.Reflection.AssemblyFileVersion("2.0.0.0")]
 
 static class Program
 {
+    const string Version = "2.0.0";
+    const string SiteUrl = "https://solarityai.com";
+    const uint ATTACH_PARENT_PROCESS = 0xFFFFFFFF;
+    [DllImport("kernel32.dll")] static extern bool AttachConsole(uint pid);
+
     const int WH_KEYBOARD_LL = 13;
     const int WM_KEYDOWN = 0x0100, WM_KEYUP = 0x0101, WM_SYSKEYDOWN = 0x0104, WM_SYSKEYUP = 0x0105;
     const ushort VK_RETURN = 0x0D, VK_SHIFT = 0x10, VK_CONTROL = 0x11, VK_MENU = 0x12;
@@ -93,7 +108,24 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
-        if (args.Length > 0 && args[0] == "--check") return Check();
+        if (args.Length > 0)
+        {
+            // A winexe has no console of its own: borrow the one it was started from, so the output shows in a terminal.
+            AttachConsole(ATTACH_PARENT_PROCESS);
+            if (args[0] == "--check") return Check();
+            if (args[0] == "--version") { Console.WriteLine("Claude Enter Newline " + Version + " by Solarity AI · " + SiteUrl); return 0; }
+            if (args[0] == "--help" || args[0] == "-h" || args[0] == "/?")
+            {
+                Console.WriteLine("Claude Enter Newline " + Version + ": in the Claude desktop app, Enter adds a new line and Ctrl+Enter sends.");
+                Console.WriteLine("by Solarity AI · " + SiteUrl);
+                Console.WriteLine();
+                Console.WriteLine("  (no option)  run the tray helper");
+                Console.WriteLine("  --check      show whether the desktop app is detected and the helper is re-hooking");
+                Console.WriteLine("  --version    print the version");
+                Console.WriteLine("  --help       print this help");
+                return 0;
+            }
+        }
 
         bool created;
         using (var mutex = new Mutex(true, @"Local\ClaudeEnterNewline", out created))
@@ -129,10 +161,14 @@ static class Program
 
             var toggle = new ToolStripMenuItem("Enabled (Enter = new line)") { Checked = true, CheckOnClick = true };
             toggle.CheckedChanged += (s, e) => SetEnabled(toggle.Checked);
+            var about = new ToolStripMenuItem("by Solarity AI · solarityai.com") { ToolTipText = SiteUrl };
+            about.Click += (s, e) => { try { System.Diagnostics.Process.Start(SiteUrl); } catch { /* no browser: nothing to do */ } };
             var exit = new ToolStripMenuItem("Exit");
             exit.Click += (s, e) => Application.Exit();
             var menu = new ContextMenuStrip();
             menu.Items.Add(toggle);
+            menu.Items.Add(new ToolStripSeparator());
+            menu.Items.Add(about);
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add(exit);
 
