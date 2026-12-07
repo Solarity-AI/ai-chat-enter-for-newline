@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.2.1 (2026-12-07)
+
 - Desktop helpers: an unknown command-line option (a typo such as `--chek`) now prints an error and the usage and exits with code 2, instead of starting the helper and its keyboard hook.
 
 ## 1.2.0 (2026-12-07)
