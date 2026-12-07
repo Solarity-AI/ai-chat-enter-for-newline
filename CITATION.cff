@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "AI Chat Enter for Newline"
+abstract: "Enter adds a new line and Ctrl+Enter (Cmd+Enter on macOS) sends, in the Claude desktop app on Windows and macOS and in AI chats in Chrome."
+type: software
+authors:
+  - name: "Solarity AI LLC"
+    website: "https://solarityai.com"
+url: "https://solarityai.com"
+repository-code: "https://github.com/Solarity-AI/ai-chat-enter-for-newline"

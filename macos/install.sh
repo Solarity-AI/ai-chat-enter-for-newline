@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+# SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 # Builds Claude Enter Newline for macOS and keeps it running as a LaunchAgent (at login, and again if it stops).
 # Builds with the Command Line Tools' clang, so nothing is downloaded. Prints ✅/⚠/❌ lines.
 # CLAUDE_ENTER_NEWLINE_NO_AGENT=1 builds only and loads no LaunchAgent (used by tests).

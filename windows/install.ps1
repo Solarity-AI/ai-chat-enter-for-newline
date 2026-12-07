@@ -1,4 +1,6 @@
-# Builds Claude Enter Newline with Windows' built-in C# compiler (nothing is downloaded),
+# SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+# SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
+# Builds Claude Enter Newline (by Solarity AI) with Windows' built-in C# compiler (nothing is downloaded),
 # installs it to ~\.local\state\claude-enter-newline, and starts it now, at every sign-in and again within 5 minutes
 # whenever it is not running (a scheduled task; the helper's mutex makes an extra start a no-op).
 # Run from the repository root:  powershell -ExecutionPolicy Bypass -File windows\install.ps1

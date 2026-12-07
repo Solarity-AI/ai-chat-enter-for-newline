@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Static checks for the extension, no dependencies: `node test/check.mjs` from the repo root.
 // - every .js file in extension/ and test/ parses (node --check)
 // - every file manifest.json points to exists
@@ -86,6 +88,45 @@ const hookBody = cs.slice(cs.indexOf("static IntPtr Hook("), cs.indexOf("static 
 if (/ProcessPath|OpenProcess|IsClaudeDesktop/.test(hookBody)) errors.push("windows: the hook callback looks up processes again; keep it to a flag read");
 if (!/InstallHook\("timer"\)/.test(cs)) errors.push("windows: the periodic re-hook timer is gone");
 
+// Solarity AI attribution (issue #27): README logo block and footer, AGENTS.md title, CITATION.cff, trademark notes,
+// SPDX headers on every owned source file, manifest author and homepage, the popup link, and --help/--version.
+const brand = (msg) => errors.push(`brand: ${msg}`);
+const readmeLines = readme.trimEnd().split("\n");
+if (!readmeLines.slice(0, 10).some((l) => l.includes('src="docs/assets/solarity-ai-logo'))) brand("README.md has no logo block in its first 10 lines");
+if (!readmeLines.slice(-10).some((l) => l.includes("Solarity AI LLC"))) brand('README.md has no "Solarity AI LLC" in its last 10 lines');
+const agentsFirst = readFileSync(join(root, "AGENTS.md"), "utf8").split("\n")[0];
+if (!agentsFirst.includes("by Solarity AI")) brand('AGENTS.md line 1 lacks "by Solarity AI"');
+for (const file of ["CITATION.cff", "TRADEMARKS.md", "docs/assets/social-preview.png"]) {
+  if (!existsSync(join(root, file))) brand(`missing ${file}`);
+}
+if (existsSync(join(root, "CITATION.cff")) && !readFileSync(join(root, "CITATION.cff"), "utf8").includes("Solarity AI LLC")) {
+  brand("CITATION.cff does not name Solarity AI LLC");
+}
+const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+// Owned source files; manifest.json (JSON has no comments), images, markdown and .github config are the exclusions.
+const sources = tracked.filter((f) => /\.(m?js|css|html|cs|ps1|m|sh)$/.test(f) && !f.startsWith(".github/"));
+for (const file of sources) {
+  const head = readFileSync(join(root, file), "utf8").split("\n").slice(0, 4).join("\n");
+  if (!head.includes("SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>")) brand(`${file} lacks the SPDX-FileCopyrightText header`);
+  if (!head.includes("SPDX-License-Identifier: LicenseRef-Solarity-AI-Use")) brand(`${file} lacks the SPDX-License-Identifier header`);
+}
+for (const file of tracked.filter((f) => !/\.(png|jpe?g|gif|ico)$/.test(f))) {
+  if (existsSync(join(root, file)) && readFileSync(join(root, file), "utf8").includes("Solarity AI" + String.fromCharCode(0xae))) brand(`${file} uses the registered mark for Solarity AI`);
+}
+if (!/Solarity AI/.test(manifest.author || "")) brand("manifest.json has no author");
+if (manifest.homepage_url !== "https://solarityai.com") brand("manifest.json homepage_url is not https://solarityai.com");
+if (!/<a [^>]*href="https:\/\/solarityai\.com"[^>]*target="_blank"[^>]*>[^<]*Solarity AI/.test(popupHtml)) brand("popup.html has no Solarity AI link");
+for (const attr of ["AssemblyCompany", "AssemblyProduct", "AssemblyCopyright"]) {
+  if (!new RegExp(`\\[assembly: System\\.Reflection\\.${attr}\\("[^"]*Solarity AI`).test(cs)) brand(`windows: ${attr} does not name Solarity AI`);
+}
+const trayMenu = cs.slice(cs.indexOf("new ToolStripMenuItem("), cs.indexOf("new NotifyIcon"));
+if (!/by Solarity AI/.test(trayMenu) || !/SiteUrl|https:\/\/solarityai\.com/.test(trayMenu)) brand("windows: the tray menu has no by Solarity AI link");
+const mac = readFileSync(join(root, "macos", "ClaudeEnterNewline.m"), "utf8");
+for (const flag of ["--help", "--version"]) {
+  if (!mac.includes(`"${flag}"`)) brand(`macos: no ${flag}`);
+}
+if (!/by Solarity AI/.test(mac)) brand('macos: --help/--version lack "by Solarity AI"');
+
 // On Windows, compile the helper exactly as install.ps1 does.
 const csc = join(process.env.WINDIR || "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
 let compiled = "skipped (not Windows)";
@@ -97,6 +138,19 @@ if (process.platform === "win32" && existsSync(csc)) {
     compiled = "compiled";
   } catch (err) {
     errors.push(`windows: csc failed\n${err.stdout}${err.stderr}`);
+  }
+  // --help and --version print and exit before the helper installs any keyboard hook, so running them here is safe.
+  if (compiled === "compiled") {
+    for (const flag of ["--version", "--help"]) {
+      let text = "";
+      try {
+        text = execFileSync(out, [flag], { encoding: "utf8", stdio: "pipe", timeout: 10000 });
+      } catch (err) {
+        text = `${err.stdout || ""}${err.message}`;
+      }
+      if (!/by Solarity AI/.test(text)) brand(`windows: ${flag} does not print "by Solarity AI" (got: ${text.trim().slice(0, 120) || "nothing"})`);
+      else compiled += `, ${flag} ok`;
+    }
   }
 }
 

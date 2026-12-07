@@ -1,4 +1,6 @@
-// Claude Enter Newline for macOS: while the Claude desktop app is in front, Enter adds a new line and
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
+// Claude Enter Newline for macOS, by Solarity AI: while the Claude desktop app is in front, Enter adds a new line and
 // Cmd+Enter or Ctrl+Enter sends. The app has no setting for it (anthropics/claude-code#89673).
 //
 //   Enter            -> Shift+Enter (new line)
@@ -12,8 +14,12 @@
 // Build:  xcrun clang -O2 -fobjc-arc -framework AppKit -framework ApplicationServices ClaudeEnterNewline.m -o ClaudeEnterNewline
 // Check:  ClaudeEnterNewline --check   (the permission and the app in front, then exits)
 // Test:   ClaudeEnterNewline --selftest (the remap table, exit 1 on a mismatch)
+// Also:   ClaudeEnterNewline --help, --version
 #import <AppKit/AppKit.h>
 #import <ApplicationServices/ApplicationServices.h>
+
+#define CEN_VERSION "2.0.0"
+#define CEN_BY "by Solarity AI \xC2\xB7 https://solarityai.com"
 
 static const int64_t kReturnKey = 36;
 static const int64_t kKeypadEnter = 76;
@@ -76,6 +82,20 @@ int main(int argc, const char *argv[]) {
     @autoreleasepool {
         for (int i = 1; i < argc; i++) {
             if (strcmp(argv[i], "--selftest") == 0) return SelfTest();
+            if (strcmp(argv[i], "--version") == 0) {
+                printf("Claude Enter Newline " CEN_VERSION " " CEN_BY "\n");
+                return 0;
+            }
+            if (strcmp(argv[i], "--help") == 0 || strcmp(argv[i], "-h") == 0) {
+                printf("Claude Enter Newline " CEN_VERSION ": in the Claude desktop app, Enter adds a new line and Cmd/Ctrl+Enter sends.\n"
+                       CEN_BY "\n\n"
+                       "  (no option)  run the helper (needs the Accessibility permission)\n"
+                       "  --check      show the helper's state and the app in front\n"
+                       "  --selftest   check the remap table\n"
+                       "  --version    print the version\n"
+                       "  --help       print this help\n");
+                return 0;
+            }
             if (strcmp(argv[i], "--check") == 0) {
                 NSString *front = NSWorkspace.sharedWorkspace.frontmostApplication.bundleIdentifier ?: @"none";
                 // Run from a terminal, macOS checks the terminal's permission, not the LaunchAgent's, so the helper's

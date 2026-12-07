@@ -1,3 +1,6 @@
+<p align="center"><a href="https://solarityai.com"><img src="docs/assets/solarity-ai-logo.png" alt="Solarity AI" height="44"></a></p>
+<p align="center"><b>by <a href="https://solarityai.com">Solarity AI</a>™</b> · Always Better.</p>
+
 # AI Chat Enter for Newline
 
 Enter adds a new line, and only Ctrl+Enter (⌘+Enter on Mac) sends, in AI chats: in the Claude desktop app on Windows
@@ -103,8 +106,14 @@ The automatic checks need only Node.js and also run in CI on every pull request 
 node test/check.mjs
 ```
 
-They check the syntax of every script, that every file `manifest.json` points to exists, that the hosts in `sites.js` match `host_permissions` and `content_scripts.matches`, and that the desktop helpers' files are all there. On Windows they also compile `windows/ClaudeEnterNewline.cs` with the installer's own compiler options.
+They check the syntax of every script, that every file `manifest.json` points to exists, that the hosts in `sites.js` match `host_permissions` and `content_scripts.matches`, that the desktop helpers' files are all there, and that the Solarity AI attribution (license headers, credits, links) is in place. On Windows they also compile `windows/ClaudeEnterNewline.cs` with the installer's own compiler options and run its `--version` and `--help`.
 
 ## License
 
 Free to download and use, personally or inside your organization, under the [Solarity AI Use License](LICENSE). Selling, redistributing or publishing modified versions needs written permission from Solarity AI LLC.
+The Solarity AI name and logo are not covered by the license: see [TRADEMARKS.md](TRADEMARKS.md).
+
+---
+
+Made by [Solarity AI](https://solarityai.com) · Always Better.
+© 2026 Solarity AI LLC. Solarity AI™ and the Solarity AI logo are trademarks of Solarity AI LLC. Free to use under the [Solarity AI Use License](LICENSE).

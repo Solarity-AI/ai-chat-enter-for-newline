@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Enter inserts a new line; the send shortcut (Ctrl/⌘+Enter or Alt+Enter) sends.
 // Runs entirely in the page: no network requests, nothing leaves the browser.
 (() => {

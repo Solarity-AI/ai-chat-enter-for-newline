@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // After install or update, load the content script into chat tabs that are already open,
 // so they work without a manual refresh.
 chrome.runtime.onInstalled.addListener(async () => {

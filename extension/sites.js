@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+// SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 // Supported sites and shared settings. Loaded by the content script, popup and background worker.
 (function (root) {
   const SITES = [

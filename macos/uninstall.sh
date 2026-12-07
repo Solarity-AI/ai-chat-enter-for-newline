@@ -1,4 +1,6 @@
 #!/bin/sh
+# SPDX-FileCopyrightText: 2026 Solarity AI LLC <https://solarityai.com>
+# SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 # Stops Claude Enter Newline for macOS and removes its LaunchAgent and build.
 set -eu
 label=ai.solarity.claude-enter-newline
