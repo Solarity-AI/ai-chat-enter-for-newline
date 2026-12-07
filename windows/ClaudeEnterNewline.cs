@@ -114,17 +114,12 @@ static class Program
             AttachConsole(ATTACH_PARENT_PROCESS);
             if (args[0] == "--check") return Check();
             if (args[0] == "--version") { Console.WriteLine("Claude Enter Newline " + Version + " by Solarity AI · " + SiteUrl); return 0; }
-            if (args[0] == "--help" || args[0] == "-h" || args[0] == "/?")
-            {
-                Console.WriteLine("Claude Enter Newline " + Version + ": in the Claude desktop app, Enter adds a new line and Ctrl+Enter sends.");
-                Console.WriteLine("by Solarity AI · " + SiteUrl);
-                Console.WriteLine();
-                Console.WriteLine("  (no option)  run the tray helper");
-                Console.WriteLine("  --check      show whether the desktop app is detected and the helper is re-hooking");
-                Console.WriteLine("  --version    print the version");
-                Console.WriteLine("  --help       print this help");
-                return 0;
-            }
+            if (args[0] == "--help" || args[0] == "-h" || args[0] == "/?") { PrintUsage(Console.Out); return 0; }
+            // Any other argument is a mistake (a typo such as --chek): say so and exit, never start the helper and
+            // install the keyboard hook. The installer starts the helper with no arguments.
+            Console.Error.WriteLine("Unknown option: " + args[0]);
+            PrintUsage(Console.Error);
+            return 2;
         }
 
         bool created;
@@ -339,6 +334,17 @@ static class Program
 
     // --check: which running Claude processes count as the desktop app, and whether the running helper re-hooked lately.
     // Exit 0 = all well, 2 = desktop app not found, 3 = helper not re-hooking (stale status).
+    static void PrintUsage(TextWriter w)
+    {
+        w.WriteLine("Claude Enter Newline " + Version + ": in the Claude desktop app, Enter adds a new line and Ctrl+Enter sends.");
+        w.WriteLine("by Solarity AI · " + SiteUrl);
+        w.WriteLine();
+        w.WriteLine("  (no option)  run the tray helper");
+        w.WriteLine("  --check      show whether the desktop app is detected and the helper is re-hooking");
+        w.WriteLine("  --version    print the version");
+        w.WriteLine("  --help       print this help");
+    }
+
     static int Check()
     {
         int found = 0;

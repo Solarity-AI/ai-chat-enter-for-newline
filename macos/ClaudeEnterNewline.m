@@ -109,6 +109,10 @@ int main(int argc, const char *argv[]) {
                 printf("app in front: %s%s\n", front.UTF8String, ClaudeInFront() ? " (Claude: Enter is remapped)" : "");
                 return 0;
             }
+            // Any other argument is a mistake (a typo such as --chek): say so and exit, never start the helper.
+            // The LaunchAgent starts the helper with no arguments.
+            fprintf(stderr, "Unknown option: %s\nRun with --help for the options.\n", argv[i]);
+            return 2;
         }
 
         // macOS only tells a process about an Accessibility grant made after it started when it restarts, so a

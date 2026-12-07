@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Desktop helpers: an unknown command-line option (a typo such as `--chek`) now prints an error and the usage and exits with code 2, instead of starting the helper and its keyboard hook.
+
 ## 1.2.0 (2026-12-07)
 
 - Solarity AI attribution: a "by Solarity AI" link in the extension popup and the Windows tray menu, company and copyright in the Windows helper's file details and the extension manifest, and new `--help` and `--version` options in both desktop helpers.

@@ -88,6 +88,26 @@ const hookBody = cs.slice(cs.indexOf("static IntPtr Hook("), cs.indexOf("static 
 if (/ProcessPath|OpenProcess|IsClaudeDesktop/.test(hookBody)) errors.push("windows: the hook callback looks up processes again; keep it to a flag read");
 if (!/InstallHook\("timer"\)/.test(cs)) errors.push("windows: the periodic re-hook timer is gone");
 
+// TC-71: an unknown command-line option makes both helpers exit with an error. Before the fix, any argument other
+// than the known ones fell through to starting the helper (and, on Windows, installing the keyboard hook).
+// The block that handles arguments must end in a non-zero return, so nothing after it runs when an argument is given.
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"])\/\/.*$/gm, "$1");
+const braceBlock = (src, at) => {
+  const open = src.indexOf("{", at);
+  for (let i = open, depth = 0; i < src.length; i++) {
+    if (src[i] === "{") depth++;
+    else if (src[i] === "}" && --depth === 0) return src.slice(open + 1, i);
+  }
+  return "";
+};
+const endsInError = (block) => /return\s+[1-9]\d*\s*;\s*$/.test(stripComments(block).trim());
+const csArgs = cs.indexOf("if (args.Length > 0)");
+const csRejectsUnknown = csArgs >= 0 && endsInError(braceBlock(cs, csArgs));
+if (!csRejectsUnknown) errors.push("TC-71 windows: an unknown option does not exit with an error (it would start the helper)");
+const macSrc = readFileSync(join(root, "macos", "ClaudeEnterNewline.m"), "utf8");
+const macArgs = macSrc.indexOf("for (int i = 1; i < argc; i++)");
+if (macArgs < 0 || !endsInError(braceBlock(macSrc, macArgs))) errors.push("TC-71 macos: an unknown option does not exit with an error (it would start the helper)");
+
 // Solarity AI attribution (issue #27): README logo block and footer, AGENTS.md title, CITATION.cff, trademark notes,
 // SPDX headers on every owned source file, manifest author and homepage, the popup link, and --help/--version.
 const brand = (msg) => errors.push(`brand: ${msg}`);
@@ -150,6 +170,19 @@ if (process.platform === "win32" && existsSync(csc)) {
       }
       if (!/by Solarity AI/.test(text)) brand(`windows: ${flag} does not print "by Solarity AI" (got: ${text.trim().slice(0, 120) || "nothing"})`);
       else compiled += `, ${flag} ok`;
+    }
+    // TC-71 at run time, only once the static check above shows the option is rejected: run with an unknown
+    // option otherwise and the helper would start and install the keyboard hook in this session.
+    if (csRejectsUnknown) {
+      let status = 0, stderr = "";
+      try {
+        execFileSync(out, ["--no-such-option"], { encoding: "utf8", stdio: "pipe", timeout: 10000 });
+      } catch (err) {
+        status = err.status;
+        stderr = err.stderr || "";
+      }
+      if (status !== 2 || !stderr.includes("--help")) errors.push(`TC-71 windows: an unknown option exited ${status} (want 2 with the usage on stderr)`);
+      else compiled += ", unknown option rejected";
     }
   }
 }
