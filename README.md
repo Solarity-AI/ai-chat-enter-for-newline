@@ -3,6 +3,10 @@
 
 # AI Chat Enter for Newline
 
+<!-- solarity-loc:start -->
+![~1,200 lines of code](.github/badges/lines-of-code.svg)
+<!-- solarity-loc:end -->
+
 Enter adds a new line, and only Ctrl+Enter (⌘+Enter on Mac) sends, in AI chats: in the Claude desktop app on Windows
 and macOS, and in ChatGPT, Claude, Gemini and other AI chats in Chrome.
 
