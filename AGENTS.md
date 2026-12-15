@@ -35,6 +35,7 @@ new line and Ctrl+Enter (Cmd+Enter on macOS) send in Claude and other AI chat ap
 - Do not run `windows/install.ps1`, `macos/install.sh` or the uninstall scripts: they install into the user's session.
 - `LICENSE` is the Solarity AI Use License (free use, no redistribution; see README); keep the copyright holder as
   "Solarity AI LLC".
+- Data pages: a page whose list or table can grow past about 20 items ships with every data operation that fits its data: search, filters, sorting, grouping, paging or "show more", a count ("12 of 340"), bulk actions and filter state kept in the address; check this whenever such a page is built or changed.
 
 ## Shipping
 
