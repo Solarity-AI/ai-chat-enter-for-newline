@@ -3,6 +3,7 @@
 ## Unreleased
 
 - New check: `node test/keys.mjs` presses real keys on the test pages in a separate Chrome. The test page is also the live demo.
+- The live demo page opens again: 8 broken bytes in AGENTS.md stopped GitHub Pages, and `node test/check.mjs` now fails on a text file that is not valid UTF-8.
 
 ## 1.2.1 (2026-12-07)
 

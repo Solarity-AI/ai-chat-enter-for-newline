@@ -1,12 +1,12 @@
-# Static checks (node test/check.mjs) on every pull request that touches code. Org rules: pull_request and
+# Static checks (node test/check.mjs) on every pull request that touches code or text. Org rules: pull_request and
 # workflow_dispatch only (no push, no schedule). Hosted runner on purpose: this repo is public, the org's self-hosted
 # runners do not take public-repo jobs, and fork pull requests must not run on owner machines.
 name: check
 
 on:
   pull_request:
+    # Markdown counts too: GitHub Pages builds every page of this repo, and check.mjs reads README.md and AGENTS.md.
     paths-ignore:
-      - "**/*.md"
       - "**/*.png"
   workflow_dispatch:
 
