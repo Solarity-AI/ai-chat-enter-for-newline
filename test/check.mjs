@@ -108,6 +108,14 @@ const macSrc = readFileSync(join(root, "macos", "ClaudeEnterNewline.m"), "utf8")
 const macArgs = macSrc.indexOf("for (int i = 1; i < argc; i++)");
 if (macArgs < 0 || !endsInError(braceBlock(macSrc, macArgs))) errors.push("TC-71 macos: an unknown option does not exit with an error (it would start the helper)");
 
+// Issue #134: launchctl acts on the signed-in user, not on HOME, so a run with a temporary HOME replaced or stopped the
+// user's own helper. Both macOS scripts compare HOME with the account's home folder before their first launchctl call.
+for (const name of ["install.sh", "uninstall.sh"]) {
+  const code = readFileSync(join(root, "macos", name), "utf8").replace(/^\s*#.*$/gm, "");
+  const home = code.indexOf('[ "$HOME" -ef "$login_home" ]');
+  if (home < 0 || home > code.search(/^\s*launchctl /m)) errors.push(`macos/${name}: calls launchctl before it checks that HOME is the account's own home folder`);
+}
+
 // Solarity AI attribution (issue #27): README logo block and footer, AGENTS.md title, CITATION.cff, trademark notes,
 // SPDX headers on every owned source file, manifest author and homepage, the popup link, and --help/--version.
 const brand = (msg) => errors.push(`brand: ${msg}`);
