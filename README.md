@@ -3,12 +3,24 @@
 
 # AI Chat Enter for Newline
 
+**Live demo:** https://solarity-ai.github.io/ai-chat-enter-for-newline/test/harness.html
+
 <!-- solarity-loc:start -->
 ![~1,200 lines of code](.github/badges/lines-of-code.svg)
 <!-- solarity-loc:end -->
 
 Enter adds a new line, and only Ctrl+Enter (⌘+Enter on Mac) sends, in AI chats: in the Claude desktop app on Windows
 and macOS, and in ChatGPT, Claude, Gemini and other AI chats in Chrome.
+
+Check it on a fresh clone with 1 command (Node.js 22 or later and Chrome). It presses real keys on the demo page in a
+separate, hidden Chrome with an empty profile:
+
+```bash
+node test/keys.mjs
+```
+
+[What is proven](docs/what-is-proven.md) lists each claim with its check. The live chat sites and the desktop helpers
+have no automatic test yet.
 
 | Where | Folder | How |
 | --- | --- | --- |
@@ -49,6 +61,8 @@ A Chrome extension that stops AI chat boxes from sending your message every time
 
 ### Supported sites
 
+The extension runs on these sites. Its key handling is tested on a page with made-up chat boxes, not on each live site.
+
 | Site | Address |
 | --- | --- |
 | ChatGPT | chatgpt.com, chat.openai.com |
@@ -69,7 +83,7 @@ The site list lives in [`extension/sites.js`](extension/sites.js) and the matchi
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and choose the `extension` folder.
 
-Chat tabs that are already open start working right away; the extension loads itself into them on install and update.
+On install and update the extension also loads itself into chat tabs that are already open.
 
 ### Popup
 
@@ -95,7 +109,8 @@ Everything runs in the page. The extension makes no network requests, has no ana
 
 ## Testing
 
-Serve the repository root and open the harnesses in Chrome:
+`node test/keys.mjs` presses real keys on both harness pages and checks the result. CI runs it on every pull request that
+changes code. To try the pages by hand, serve the repository root and open them in Chrome:
 
 ```bash
 python -m http.server 8765
@@ -104,7 +119,7 @@ python -m http.server 8765
 - `http://localhost:8765/test/harness.html`: mock editors (a send-on-Enter textarea, a ProseMirror-style editor, an editor with only a send button, one whose send button is `position: fixed`, and a search box that must stay untouched), plus a button that loads `content.js` a second time, as happens after an update. Press real keys in each box; `window.log` and the panel at the bottom show what was sent. Synthetic events are ignored by design, so the checks need real key presses.
 - `http://localhost:8765/test/popup-harness.html?url=https://claude.ai/`: the real popup with stubbed Chrome APIs. Add `&loaded=0` to see the "reload this tab" state.
 
-The automatic checks need only Node.js and also run in CI on every pull request that changes code:
+The static checks need only Node.js and also run in CI on every pull request that changes code:
 
 ```bash
 node test/check.mjs

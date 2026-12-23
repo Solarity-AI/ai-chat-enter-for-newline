@@ -3,7 +3,7 @@ Built and maintained by Solarity AI LLC (https://solarityai.com). © 2026 Solari
 
 ## Rules for AI agents
 
-Verify: `node test/check.mjs` (the same command CI runs on every pull request).
+Verify: `node test/check.mjs` and `node test/keys.mjs` (the same commands CI runs on every pull request).
 
 Enter Key Control: a Chrome MV3 extension plus small Windows (C#) and macOS (Objective-C) helpers that make Enter insert a
 new line and Ctrl+Enter (Cmd+Enter on macOS) send in Claude and other AI chat apps.
@@ -15,7 +15,9 @@ new line and Ctrl+Enter (Cmd+Enter on macOS) send in Claude and other AI chat ap
   line 1, `CITATION.cff`, SPDX headers on every source file, manifest author, popup and tray links), and on Windows
   compiles `windows/ClaudeEnterNewline.cs` with the installer's compiler options and runs its `--version` and `--help`. Node 24 (CI). Off Windows the C# compile step is skipped and `macos/ClaudeEnterNewline.m` is never compiled, so those 2
   files need extra care.
-- Key behaviour needs real key presses (synthetic events are ignored by design): serve the repo root with
+- `node test/keys.mjs`: presses real keys on both harness pages in a headless Chrome with its own empty profile and checks
+  what is typed and sent. Needs Node 22 or later and Chrome (`CHROME=<path>` when it is not found).
+- By hand: key behaviour needs real key presses (synthetic events are ignored by design): serve the repo root with
   `python -m http.server 8765` and open `test/harness.html` and `test/popup-harness.html?url=https://claude.ai/`.
 
 ## Layout
@@ -23,7 +25,7 @@ new line and Ctrl+Enter (Cmd+Enter on macOS) send in Claude and other AI chat ap
 - `extension/`: the extension. `content.js` handles the keys, `sites.js` is the list of supported sites, `popup.*` the popup.
 - `windows/ClaudeEnterNewline.cs` and `windows/install.ps1`: the Windows helper for the Claude desktop app.
 - `macos/ClaudeEnterNewline.m` and `macos/install.sh`: the macOS helper.
-- `test/`: `check.mjs` and the 2 manual harness pages.
+- `test/`: `check.mjs`, `keys.mjs` and the 2 harness pages. `test/harness.html` is also the live demo.
 
 ## Rules
 
