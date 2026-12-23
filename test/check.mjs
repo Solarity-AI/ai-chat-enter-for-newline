@@ -123,6 +123,15 @@ if (existsSync(join(root, "CITATION.cff")) && !readFileSync(join(root, "CITATION
   brand("CITATION.cff does not name Solarity AI LLC");
 }
 const tracked = execFileSync("git", ["ls-files"], { cwd: root, encoding: "utf8" }).split("\n").filter(Boolean);
+// GitHub Pages builds the whole repository and stops at the 1st text file that is not valid UTF-8, so the demo page
+// goes missing (it answered 404 after #130 because of 8 broken bytes in AGENTS.md).
+for (const file of tracked.filter((f) => !/\.(png|jpe?g|gif|ico)$/.test(f) && existsSync(join(root, f)))) {
+  try {
+    new TextDecoder("utf-8", { fatal: true }).decode(readFileSync(join(root, file)));
+  } catch {
+    errors.push(`${file} is not valid UTF-8: GitHub Pages cannot build the demo page`);
+  }
+}
 // Owned source files; manifest.json (JSON has no comments), images, markdown and .github config are the exclusions.
 const sources = tracked.filter((f) => /\.(m?js|css|html|cs|ps1|m|sh)$/.test(f) && !f.startsWith(".github/"));
 for (const file of sources) {
