@@ -3,7 +3,8 @@
 # SPDX-License-Identifier: LicenseRef-Solarity-AI-Use
 # Builds Claude Enter Newline for macOS and keeps it running as a LaunchAgent (at login, and again if it stops).
 # Builds with the Command Line Tools' clang, so nothing is downloaded. Prints ✅/⚠/❌ lines.
-# CLAUDE_ENTER_NEWLINE_NO_AGENT=1 builds only and loads no LaunchAgent (used by tests).
+# CLAUDE_ENTER_NEWLINE_NO_AGENT=1 builds only and loads no LaunchAgent (used by tests). A HOME that is not the
+# signed-in user's own home folder also builds only.
 set -eu
 
 green() { printf '\033[32m%s\033[0m\n\n' "$1"; }
@@ -44,6 +45,14 @@ else
 fi
 
 [ "${CLAUDE_ENTER_NEWLINE_NO_AGENT:-}" = 1 ] && exit 0
+# A LaunchAgent belongs to the signed-in user (gui/<uid>), not to HOME. A run with a temporary HOME replaced the user's own
+# job with one that started from that folder, and the job failed with exit code 78 once the folder was deleted (#134).
+# id -P prints the account's own entry, whose 9th field is its home folder whatever HOME says; -ef follows links.
+login_home="$(id -P 2>/dev/null | cut -d: -f9)"
+if ! [ "$HOME" -ef "$login_home" ]; then
+    yellow "⚠ HOME ($HOME) is not this user's home folder (${login_home:-unknown}): built only, the LaunchAgent is unchanged"
+    exit 0
+fi
 
 cat > "$plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -64,7 +73,16 @@ PLIST
 
 domain="gui/$(id -u)"
 launchctl bootout "$domain/$label" >/dev/null 2>&1 || true
-launchctl bootstrap "$domain" "$plist"
+# bootout returns before the old helper has exited, and bootstrap then fails with "5: Input/output error": wait up to 10 s
+# for it to go, then try 5 times.
+i=0
+while launchctl print "$domain/$label" >/dev/null 2>&1 && [ "$i" -lt 10 ]; do sleep 1; i=$((i + 1)); done
+n=1
+until launchctl bootstrap "$domain" "$plist" 2>/dev/null; do
+    if [ "$n" -ge 5 ]; then red "❌ The LaunchAgent did not load; run: launchctl bootstrap $domain $plist"; exit 1; fi
+    n=$((n + 1))
+    sleep 2
+done
 green "✅ Started; it runs at every login and restarts if it stops"
 
 sleep 3
